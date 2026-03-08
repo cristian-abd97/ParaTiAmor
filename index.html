@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sistema</title>
+
+<style>
+
+/* ===============================
+IPHONE GLASS UI
+================================*/
+
+.glass{
+
+background:rgba(255,255,255,0.08);
+
+backdrop-filter:blur(20px) saturate(180%);
+-webkit-backdrop-filter:blur(20px) saturate(180%);
+
+border-radius:25px;
+
+border:1px solid rgba(255,255,255,0.2);
+
+box-shadow:
+
+0 8px 32px rgba(0,0,0,0.4),
+inset 0 1px 0 rgba(255,255,255,0.3),
+inset 0 -1px 0 rgba(255,255,255,0.1);
+
+}
+
+/* ===============================
+ANIMACION APPLE FOTO
+================================*/
+
+.fotoApple{
+
+opacity:0;
+filter:blur(20px);
+transform:scale(1.2);
+
+animation:revelarFoto 2s ease forwards;
+
+}
+
+@keyframes revelarFoto{
+
+0%{
+opacity:0;
+filter:blur(20px);
+transform:scale(1.2);
+}
+
+100%{
+opacity:1;
+filter:blur(0);
+transform:scale(1);
+}
+
+}
+
+/* ===============================
+EXPLOSION CORAZONES
+================================*/
+
+.particula{
+
+position:fixed;
+font-size:22px;
+pointer-events:none;
+
+animation:explosion 1s forwards;
+
+}
+
+@keyframes explosion{
+
+0%{
+opacity:1;
+transform:scale(1);
+}
+
+100%{
+opacity:0;
+transform:translate(var(--x),var(--y)) scale(0.3);
+}
+
+}
+
+/* ===============================
+TARJETA DIA MUJER
+================================*/
+
+#mensajeMujer{
+display:none;
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+z-index:3;
+opacity:0;
+transition:opacity 2s;
+}
+
+.tarjeta{
+
+padding:40px;
+max-width:650px;
+color:white;
+font-family:Arial;
+text-align:center;
+
+}
+
+.tarjeta h1{
+color:#ff4da6;
+font-size:32px;
+}
+
+.tarjeta p{
+font-size:18px;
+line-height:1.7;
+}
+
+.fotoMujer{
+
+width:220px;
+border-radius:20px;
+margin:20px 0;
+
+box-shadow:0 0 25px pink;
+
+}
+
+.botonMagico{
+
+margin-top:30px;
+padding:15px 35px;
+
+font-size:17px;
+
+border:none;
+
+border-radius:40px;
+
+background:linear-gradient(45deg,#ff4da6,#ff80bf);
+
+color:white;
+
+cursor:pointer;
+
+transition:0.3s;
+
+}
+
+.botonMagico:hover{
+
+transform:scale(1.1);
+
+box-shadow:0 0 25px #ff4da6;
+
+}
+
+/* ===============================
+ESTILO GENERAL
+================================*/
+
+body{
+
+margin:0;
+background:black;
+color:#00ff9c;
+font-family:monospace;
+overflow:hidden;
+text-align:center;
+
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:0;
+}
+
+/* LOGIN */
+
+#login{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+z-index:2;
+}
+
+input{
+padding:10px;
+background:black;
+border:1px solid #00ff9c;
+color:#00ff9c;
+}
+
+button{
+padding:10px;
+margin-top:10px;
+background:black;
+border:1px solid #00ff9c;
+color:#00ff9c;
+cursor:pointer;
+}
+
+/* TERMINAL */
+
+#terminalBox{
+display:none;
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+z-index:2;
+width:80%;
+max-width:700px;
+}
+
+#terminal{
+white-space:pre-line;
+text-align:left;
+font-size:18px;
+}
+
+/* SORPRESA */
+
+#contenido{
+display:none;
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+z-index:2;
+color:white;
+}
+
+/* FOTO FINAL */
+
+#foto{
+
+width:230px;
+
+border-radius:20px;
+
+margin-top:20px;
+
+box-shadow:
+
+0 0 40px pink,
+0 0 60px rgba(255,255,255,0.2);
+
+}
+
+/* CORAZONES */
+
+.corazon{
+position:fixed;
+color:red;
+font-size:20px;
+animation:flotar 5s linear infinite;
+}
+
+@keyframes flotar{
+0%{transform:translateY(100vh);}
+100%{transform:translateY(-10vh);}
+}
+
+/* MENSAJE */
+
+#mensajeFinal{
+font-size:22px;
+margin-top:20px;
+}
+
+/* ===============================
+CONTADOR APPLE GLASS
+================================*/
+
+#contadorApple{
+
+display:flex;
+
+gap:25px;
+
+justify-content:center;
+
+margin-top:25px;
+
+}
+
+.bloque{
+
+text-align:center;
+
+color:white;
+
+font-family:-apple-system,BlinkMacSystemFont;
+
+}
+
+.numero{
+
+font-size:42px;
+font-weight:600;
+
+padding:15px 20px;
+
+border-radius:15px;
+
+min-width:70px;
+
+transition:transform 0.4s ease, opacity 0.4s ease;
+
+}
+
+.numero.cambiar{
+
+transform:translateY(-10px);
+
+opacity:0.3;
+
+}
+
+.bloque span{
+
+display:block;
+
+margin-top:6px;
+
+font-size:14px;
+
+color:#ccc;
+
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="login">
+
+<h2>Acceso al sistema</h2>
+<p>Introduce la contraseña</p>
+
+<input type="password" id="clave">
+<br>
+<button onclick="verificar()">Entrar</button>
+
+</div>
+
+<div id="terminalBox">
+<div id="terminal"></div>
+</div>
+
+<!-- TARJETA -->
+
+<div id="mensajeMujer">
+
+<div class="tarjeta glass">
+
+<h1>💜 Feliz Día de la Mujer 💜</h1>
+
+<img src="1.jpg" class="fotoMujer fotoApple" onclick="explosionCorazones(event)">
+
+<p>
+Hoy quiero dedicar unas palabras a una mujer muy especial…<br><br>
+Una mujer fuerte, inteligente y con un gran corazón,<br>
+Una maestra increíble que inspiras a sus niños todos los días 👩‍🏫<br><br>
+Pero sobre todo…<br>
+una persona que tiene un lugar muy importante en mi corazón<br><br>
+porque además de todo lo que es,<br>
+también es <b>la persona que yo más quiero en este mundo</b> ❤️
+</p>
+
+<button onclick="mostrarSorpresa()" class="botonMagico">
+✨ Descubrir lo que sigue
+</button>
+
+</div>
+
+</div>
+
+<!-- SORPRESA -->
+
+<div id="contenido">
+
+<h1>❤️¿Sabías que eres mi adoración?❤️</h1>
+
+<p>Si estás viendo esto...</p>
+<p>significa que entraste a mi sistema secreto</p>
+
+<img id="foto" src="2.jpg" class="fotoApple glass" onclick="explosionCorazones(event)">
+
+<h2>Faltan para vernos:</h2>
+
+<div id="contadorApple">
+
+<div class="bloque">
+<div class="numero glass" id="dias">00</div>
+<span>días</span>
+</div>
+
+<div class="bloque">
+<div class="numero glass" id="horas">00</div>
+<span>horas</span>
+</div>
+
+<div class="bloque">
+<div class="numero glass" id="min">00</div>
+<span>min</span>
+</div>
+
+<div class="bloque">
+<div class="numero glass" id="seg">00</div>
+<span>seg</span>
+</div>
+
+</div>
+
+<div id="mensajeFinal"></div>
+
+</div>
+
+<audio id="musica" loop>
+<source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* EXPLOSION CORAZONES */
+
+function explosionCorazones(e){
+
+for(let i=0;i<20;i++){
+
+let p=document.createElement("div")
+
+p.className="particula"
+p.innerHTML="❤️"
+
+p.style.left=e.clientX+"px"
+p.style.top=e.clientY+"px"
+
+let x=(Math.random()*200-100)+"px"
+let y=(Math.random()*200-100)+"px"
+
+p.style.setProperty("--x",x)
+p.style.setProperty("--y",y)
+
+document.body.appendChild(p)
+
+setTimeout(()=>p.remove(),1000)
+
+}
+
+}
+
+/* CONTRASEÑA */
+
+function verificar(){
+
+let clave=document.getElementById("clave").value;
+
+if(clave==="amor"){
+
+document.getElementById("login").style.display="none";
+document.getElementById("terminalBox").style.display="block";
+
+document.getElementById("musica").play(); // 👈 reproduce la música
+
+iniciarSistema();
+
+}else{
+
+alert("Contraseña incorrecta");
+
+}
+
+}
+
+/* TERMINAL */
+
+const texto=[
+
+"Iniciando sistema...",
+"Accediendo a base de datos...",
+"Buscando a la mejor mujer del mundo...",
+"Analizando resultados...",
+"Resultado encontrado ✔",
+"",
+"Nombre detectado: Maria💜",
+"Profesión: La Maestra más hermosa👩‍🏫",
+"",
+"Estado del sistema: La extraño mucho🥺",
+"",
+"Preparando mensaje especial..."
+
+]
+
+let i=0
+
+function iniciarSistema(){
+
+if(i<texto.length){
+
+document.getElementById("terminal").innerHTML+=texto[i]+"\n"
+
+i++
+
+setTimeout(iniciarSistema,800)
+
+}else{
+
+setTimeout(mensajeMujer,1500)
+
+}
+
+}
+
+function mensajeMujer(){
+
+document.getElementById("terminalBox").style.display="none"
+
+let m=document.getElementById("mensajeMujer")
+
+m.style.display="block"
+
+setTimeout(()=>{
+m.style.opacity=1
+},200)
+
+}
+
+function mostrarSorpresa(){
+
+document.getElementById("mensajeMujer").style.display="none"
+document.getElementById("contenido").style.display="block"
+
+contador()
+corazones()
+mensajeAnimado()
+
+}
+
+/* CONTADOR */
+
+function actualizarNumero(id,valor){
+
+let el=document.getElementById(id)
+
+el.classList.add("cambiar")
+
+setTimeout(()=>{
+el.innerText=valor
+el.classList.remove("cambiar")
+},200)
+
+}
+
+function contador(){
+
+let fecha=new Date("2026-03-28T00:00:00");
+
+setInterval(function(){
+
+let ahora=new Date();
+
+let diff=fecha-ahora;
+
+let dias=Math.floor(diff/(1000*60*60*24));
+let horas=Math.floor((diff/(1000*60*60))%24);
+let min=Math.floor((diff/1000/60)%60);
+let seg=Math.floor((diff/1000)%60);
+
+actualizarNumero("dias",dias)
+actualizarNumero("horas",horas)
+actualizarNumero("min",min)
+actualizarNumero("seg",seg)
+
+},1000)
+
+}
+
+/* CORAZONES */
+
+function corazones(){
+
+setInterval(function(){
+
+let c=document.createElement("div");
+
+c.className="corazon";
+c.innerHTML="❤️";
+c.style.left=Math.random()*100+"vw";
+c.style.fontSize=(20+Math.random()*25)+"px";
+
+document.body.appendChild(c);
+
+setTimeout(()=>{c.remove()},5000);
+
+},300);
+
+}
+
+/* MENSAJE FINAL */
+
+function mensajeAnimado(){
+
+let texto="No veo la hora de poder verte mi bebé🥺 Te extraño mucho❤️";
+
+let i=0;
+
+let velocidad=setInterval(function(){
+
+document.getElementById("mensajeFinal").innerHTML+=texto.charAt(i);
+
+i++;
+
+if(i>=texto.length){
+clearInterval(velocidad);
+}
+
+},80);
+
+}
+
+/* MATRIX */
+
+let canvas=document.getElementById("matrix");
+let ctx=canvas.getContext("2d");
+
+canvas.height=window.innerHeight;
+canvas.width=window.innerWidth;
+
+let letras="01";
+let fontSize=14;
+let columnas=canvas.width/fontSize;
+let drops=[];
+
+for(let x=0;x<columnas;x++)
+drops[x]=1;
+
+function dibujar(){
+
+ctx.fillStyle="rgba(0,0,0,0.05)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="#0F0";
+ctx.font=fontSize+"px monospace";
+
+for(let i=0;i<drops.length;i++){
+
+let text=letras[Math.floor(Math.random()*letras.length)];
+
+ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+
+if(drops[i]*fontSize>canvas.height && Math.random()>0.975)
+drops[i]=0;
+
+drops[i]++;
+
+}
+
+}
+
+setInterval(dibujar,33);
+
+</script>
+
+</body>
+</html>
